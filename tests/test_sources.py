@@ -63,3 +63,21 @@ def test_wikimedia_search_maps_hits():
     assert h.duration == 150.0
     assert h.audio_url == "https://upload.wikimedia.org/x/Example.mp3"
     assert h.license == "CC BY-SA 4.0"
+
+
+def test_source_alias_normalization_and_search():
+    import pytest
+    from music_mcp.sources import SOURCES, get_source, normalize_source_name, search_all
+
+    assert normalize_source_name("wikimedia") == "wikimedia_commons"
+    assert normalize_source_name("Wikimedia Commons") == "wikimedia_commons"
+    assert normalize_source_name("archive") == "internet_archive"
+    assert get_source("wikimedia") is SOURCES["wikimedia_commons"]
+
+    with mock.patch.object(SOURCES["wikimedia_commons"], "search", return_value=[]) as w_search:
+        res = search_all("ambient", sources=["wikimedia", "wikimedia_commons"])
+    w_search.assert_called_once()
+    assert res == {"hits": [], "skipped": []}
+
+    with pytest.raises(ValueError, match="unknown source"):
+        search_all("ambient", sources=["spotify_xyz"])
