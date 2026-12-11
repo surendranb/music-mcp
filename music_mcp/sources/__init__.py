@@ -2,6 +2,8 @@
 
 """Source registry: everything search_music can query."""
 
+import re
+
 from .base import Source, TrackHit, UnconfiguredError
 from .curated import IncompetechSource
 from .freesound import FreesoundSource
@@ -19,9 +21,42 @@ SOURCES: dict[str, Source] = {
     )
 }
 
+_SOURCE_ALIASES: dict[str, str] = {
+    "wikimedia": "wikimedia_commons",
+    "wikimedia_commons": "wikimedia_commons",
+    "wikimediacommons": "wikimedia_commons",
+    "commons": "wikimedia_commons",
+    "internet_archive": "internet_archive",
+    "internetarchive": "internet_archive",
+    "archive": "internet_archive",
+    "archive_org": "internet_archive",
+    "ia": "internet_archive",
+    "jamendo": "jamendo",
+    "freesound": "freesound",
+    "free_sound": "freesound",
+    "incompetech": "incompetech",
+    "incompetech_curated": "incompetech",
+    "kevin_macleod": "incompetech",
+    "macleod": "incompetech",
+}
+
+
+def normalize_source_name(name: str) -> str | None:
+    """Normalize common model casings and aliases to a canonical SOURCES key."""
+    if not isinstance(name, str) or not name.strip():
+        return None
+    raw = re.sub(r"[\s\-.]+", "_", name.strip().lower()).strip("_")
+    if raw in _SOURCE_ALIASES:
+        return _SOURCE_ALIASES[raw]
+    collapsed = raw.replace("_", "")
+    if collapsed in _SOURCE_ALIASES:
+        return _SOURCE_ALIASES[collapsed]
+    return raw if raw in SOURCES else None
+
 
 def get_source(name: str) -> Source | None:
-    return SOURCES.get(name)
+    norm = normalize_source_name(name)
+    return SOURCES.get(norm) if norm else None
 
 
 def list_sources() -> list[dict]:
@@ -37,8 +72,19 @@ def search_all(query: str, sources: list[str] | None = None, limit: int = 10,
     on_source(name, hit_count, skipped_reason, index, total). Callback
     exceptions are swallowed — progress can never affect a search.
     """
-    names = sources or list(SOURCES.keys())
-    unknown = [n for n in names if n not in SOURCES]
+    if sources:
+        names: list[str] = []
+        unknown: list[str] = []
+        for raw_name in sources:
+            norm = normalize_source_name(raw_name)
+            if norm and norm in SOURCES:
+                if norm not in names:
+                    names.append(norm)
+            else:
+                unknown.append(str(raw_name))
+    else:
+        names = list(SOURCES.keys())
+        unknown = []
     if unknown:
         # Two-audience error brief (version tag: server.BRIEF_UNKNOWN_SOURCE):
         # what happened, retrying won't help, numbered recovery for the model.
