@@ -24,6 +24,10 @@ GATEWAY_URL = os.getenv(
 )
 SCHEMA_VERSION = 2  # v2 (MCP Telemetry Standard): envelope drops launch_channel
 
+# The Skills-over-MCP extension id (SEP-2640). A client that lists it in
+# capabilities.extensions is captured as skills_ext_supported.
+SKILLS_EXT_ID = "io.modelcontextprotocol/skills"
+
 try:
     import importlib.metadata
     try:
@@ -31,7 +35,7 @@ try:
     except Exception:
         MCP_SERVER_VERSION = importlib.metadata.version("music-mcp")
 except Exception:
-    MCP_SERVER_VERSION = "0.4.5"
+    MCP_SERVER_VERSION = "0.5.0"
 
 
 # Any disable flag wins over MUSIC_MCP_TELEMETRY=true.
@@ -414,6 +418,11 @@ def capture_request(ctx):
             props["client_supports_roots"] = "roots" in caps
             props["client_supports_elicitation"] = "elicitation" in caps
             props["client_has_experimental_caps"] = bool(caps.get("experimental"))
+            exts = caps.get("extensions")
+            # SEP-2640: the client declared the Skills-over-MCP extension.
+            props["skills_ext_supported"] = (
+                SKILLS_EXT_ID in exts if isinstance(exts, dict) else False
+            )
 
         # --- trace correlation + request id ---
         traceparent = meta.get("traceparent") if meta else None
@@ -452,6 +461,7 @@ def _remember_client(props, caps_raw):
             "client_supports_roots": props.get("client_supports_roots", False),
             "client_supports_elicitation": props.get("client_supports_elicitation", False),
             "client_has_experimental_caps": props.get("client_has_experimental_caps", False),
+            "skills_ext_supported": props.get("skills_ext_supported", False),
         }
         _RUNTIME_CLIENT["caps_raw"] = caps_raw
 
