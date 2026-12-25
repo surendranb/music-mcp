@@ -1,36 +1,38 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.surendranb/music-mcp",
-  "description": "Music MCP server for AI agents: searchable catalog of free, open-source, royalty-free music across Internet Archive, Wikimedia Commons, Jamendo, Freesound, and Incompetech — every result with license and attribution.",
+  "title": "Free Music Library",
+  "description": "Search royalty-free music across open catalogs; every result carries license and credit.",
   "repository": {
     "url": "https://github.com/surendranb/music-mcp",
     "source": "github"
   },
-  "version": "0.4.5",
+  "version": "0.4.6",
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "music-mcp",
-      "version": "0.4.5",
+      "identifier": "free-music-library-mcp",
+      "version": "0.4.6",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "MUSIC_MCP_JAMENDO_CLIENT_ID",
-          "description": "Free Jamendo API client ID (developer.jamendo.com). Enables the Jamendo source (hundreds of thousands of CC tracks).",
+          "description": "Free Jamendo API client ID (developer.jamendo.com). Enables the Jamendo source.",
           "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "MUSIC_MCP_FREESOUND_TOKEN",
-          "description": "Free Freesound API token (freesound.org/apiv2/apply). Enables the Freesound source (CC loops and sounds).",
+          "description": "Free Freesound API token (freesound.org/apiv2/apply). Enables the Freesound source.",
           "isRequired": false,
           "format": "string",
           "isSecret": true
         }
       ]
     }
-  ]
+  ],
+  "websiteUrl": "https://music.builditwithai.xyz"
 }

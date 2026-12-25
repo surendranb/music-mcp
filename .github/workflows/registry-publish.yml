@@ -1,0 +1,43 @@
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-to-mcp-registry:
+    name: Publish to official MCP registry
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.16
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+
+      - name: Install mcp-publisher
+        run: |
+          go install "github.com/modelcontextprotocol/registry/cmd/publisher@${MCP_PUBLISHER_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate to the registry
+        run: publisher login github-oidc
+
+      - name: Publish server.json
+        run: |
+          if out=$(publisher publish server.json 2>&1); then
+            echo "$out"
+          else
+            echo "$out"
+            grep -q "cannot publish duplicate version" <<<"$out" || exit 1
+            echo "::notice::already published; registry untouched"
+          fi
