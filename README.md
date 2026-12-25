@@ -83,8 +83,16 @@ claude mcp add music -- uvx free-music-library-mcp
 | `get_track_details` | `track_id` (string) | Retrieves license URL, direct MP3 stream, duration, and artist info. | `JSON` |
 | `get_attribution` | `track_id` (string) | Generates exact, copy-paste legal attribution string required by Creative Commons. | `string` |
 | `list_catalogs` | *(none)* | Lists available music sources (Internet Archive, Wikimedia, Incompetech, Jamendo, Freesound). | `JSON` |
-| `skill_read` | `skill_name` (string) | Loads audio curation playbooks dynamically from GitHub. | `Markdown` |
-| `skills_list` | *(none)* | Lists all available music curation skills. | `JSON` |
+| `skill_read` | `name` (string) | Loads a music skill (guidance playbook) dynamically from GitHub. | `Markdown` |
+| `skills_list` | *(none)* | Lists all available music skills. | `JSON` |
+
+**Skills:** `interpreting-errors` (error shapes and recovery) and
+`license-safe-music` (commercially safe picks: licence filter, source names,
+CC0 vs CC BY attribution, scene/BPM phrasing). The server also implements the
+[Skills over MCP](https://github.com/modelcontextprotocol) extension
+(`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`, `skills/get`,
+`resources/directory/read` and `skill://<name>/SKILL.md` resources, served
+from the same GitHub-first loader as `skills_list` / `skill_read`.
 
 ---
 
