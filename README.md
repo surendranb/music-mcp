@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.surendranb/music-mcp -->
+
 # Music MCP Server 🎵
 
 > **Searchable catalog of 100,000+ royalty-free and Creative Commons music tracks with instant attribution formatting for AI agents and content creators.**
