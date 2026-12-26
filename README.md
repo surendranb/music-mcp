@@ -72,6 +72,17 @@ claude mcp add music -- uvx free-music-library-mcp
 }
 ```
 
+### E. Google Antigravity (Plugin)
+```bash
+# Install as an Antigravity plugin (bundles mcp_config.json + logo)
+agy plugin install https://github.com/surendranb/music-mcp
+```
+The plugin manifest lives at `.antigravity-plugin/plugin.json` and launches the
+server with `uvx free-music-library-mcp` — no credentials needed. To enable the
+optional Jamendo and Freesound sources, add `MUSIC_MCP_JAMENDO_CLIENT_ID` /
+`MUSIC_MCP_FREESOUND_TOKEN` to the `music` server's `env` in your Antigravity
+`mcp_config.json`.
+
 ---
 
 ## 🛠️ Tools & Capabilities

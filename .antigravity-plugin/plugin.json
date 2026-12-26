@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "free-music-library",
+  "displayName": "Free Music Library",
+  "version": "0.5.0",
+  "description": "Search 100,000+ royalty-free and Creative Commons tracks by mood, genre or query, and get ready-to-paste attribution for every track.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Find an upbeat royalty-free track for a product launch video",
+    "Get the exact attribution text for a track I want to publish",
+    "Pick commercially safe background music for a podcast intro"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://music.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/music-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "music",
+    "royalty-free",
+    "creative-commons",
+    "attribution",
+    "audio"
+  ]
+}
