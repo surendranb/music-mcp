@@ -137,8 +137,10 @@ is within about ±10 of the target.
    `audio_url`, `license`, `license_url` and the `attribution` string
    verbatim — and state whether credit is mandatory.
 6. If `hits` is empty or a source was `skipped`, read the
-   `interpreting-errors` skill (`skills_list` → `skill_read`) before
-   retrying — broaden the query or drop `sources` rather than repeating it.
+   `interpreting-errors` skill before retrying — use the native Skills
+   extension (`skills/list` → `skill://interpreting-errors/SKILL.md`) when
+   available, otherwise `skills_list` → `skill_read`. Broaden the query or
+   drop `sources` rather than repeating it.
 
 ## 8. What never to do
 
