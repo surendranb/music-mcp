@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "music": {
+      "command": "uvx",
+      "args": [
+        "free-music-library-mcp"
+      ]
+    }
+  }
+}
