@@ -103,7 +103,10 @@ CC0 vs CC BY attribution, scene/BPM phrasing). The server also implements the
 [Skills over MCP](https://github.com/modelcontextprotocol) extension
 (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`, `skills/get`,
 `resources/directory/read` and `skill://<name>/SKILL.md` resources, served
-from the same GitHub-first loader as `skills_list` / `skill_read`.
+from the same GitHub-first loader as the fallback `skills_list` /
+`skill_read` tools. The catalog is fetched concurrently and cached for five
+minutes, falling back to the bundled `skills/<name>/SKILL.md` copies when
+GitHub is unreachable.
 
 ---
 

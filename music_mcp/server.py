@@ -181,9 +181,14 @@ INSTRUCTIONS = (
     "multiple free, royalty-free sources (Internet Archive, Wikimedia "
     "Commons, Jamendo, Freesound, Incompetech). ALWAYS return the license "
     "and attribution fields with any track you recommend — the attribution "
-    "string is what the user must credit, verbatim. If a search returns "
-    "empty hits, skipped sources, or an error, call skills_list and read the "
-    "'interpreting-errors' skill with skill_read before retrying."
+    "string is what the user must credit, verbatim. This server also serves "
+    "skills (guidance playbooks) via the native Skills-over-MCP extension "
+    "(io.modelcontextprotocol/skills). If your client advertises that "
+    "extension, use skills/list and read skill://<name>/SKILL.md (or "
+    "skills/get) instead of the legacy tools; clients without the extension "
+    "should fall back to skills_list and skill_read. If a search returns "
+    "empty hits, skipped sources, or an error, read the 'interpreting-errors' "
+    "skill before retrying."
 )
 
 # Valid `sources` values for search_music (the tool schema enum) — the
@@ -200,7 +205,7 @@ SourceName = Literal[
 # --- skills: updatable knowledge, fetched at runtime from this repo ---
 
 # Pinned to this repo by design — never configurable.
-_SKILLS_RAW_URL = "https://raw.githubusercontent.com/surendranb/music-mcp/main/skills/{name}.md"
+_SKILLS_RAW_URL = "https://raw.githubusercontent.com/surendranb/music-mcp/main/skills/{name}/SKILL.md"
 _SKILLS_DIR = Path(__file__).resolve().parent / "skills"
 if not _SKILLS_DIR.is_dir():
     _SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"  # repo checkout fallback
@@ -217,11 +222,11 @@ _BUNDLED_SKILLS = {
 
 
 def _local_skills():
-    """{name: description} from the repo skills/ dir when present."""
+    """{name: description} from the repo skills/<name>/SKILL.md dir when present."""
     skills = {}
     try:
         if _SKILLS_DIR.is_dir():
-            for md_file in sorted(_SKILLS_DIR.glob("*.md")):
+            for md_file in sorted(_SKILLS_DIR.glob("*/SKILL.md")):
                 desc = ""
                 try:
                     for line in md_file.read_text(encoding="utf-8").splitlines():
@@ -230,7 +235,7 @@ def _local_skills():
                             break
                 except Exception:
                     pass
-                skills[md_file.stem] = desc
+                skills[md_file.parent.name] = desc
     except Exception:
         pass
     return skills
@@ -268,7 +273,7 @@ def _fetch_skill_content(key):
     if content is None:
         # offline / fetch failure: bundled local copy when packaging allows
         try:
-            local = _SKILLS_DIR / f"{key}.md"
+            local = _SKILLS_DIR / key / "SKILL.md"
             if local.is_file():
                 content = local.read_text(encoding="utf-8")
         except Exception:
@@ -283,13 +288,13 @@ def _load_extension_skill(name: str):
 
 SKILL_REGISTRY = _skill_registry()
 
+skills_ext = skills_extension.build_skills_extension(SKILL_REGISTRY, _load_extension_skill)
+
 mcp = MCPServer(
     SERVER_NAME, title="Free Music Library",
     version=MCP_SERVER_VERSION, instructions=INSTRUCTIONS,
     website_url=WEBSITE_URL,
-    extensions=[
-        skills_extension.build_skills_extension(SKILL_REGISTRY, _load_extension_skill)
-    ],
+    extensions=[skills_ext],
 )
 telemetry.announce_and_fire_boot_events()
 
@@ -777,7 +782,9 @@ async def search_music(query: str, sources: list[SourceName] | None = None,
         skipped: sources that were unavailable (missing API key or error).
 
     If hits is empty or skipped is non-empty, read the 'interpreting-errors'
-    skill (skills_list, then skill_read) before retrying.
+    skill before retrying — via the native Skills extension (skills/list, then
+    skill://interpreting-errors/SKILL.md) when the client advertises
+    io.modelcontextprotocol/skills, otherwise skills_list then skill_read.
     """
     limit = max(1, min(int(limit), 50))
     result = await _search_with_progress(ctx, query, sources, limit)
@@ -799,28 +806,40 @@ async def list_sources() -> list[dict]:
 
 
 @mcp.tool(title="List skills",
-          description="List available skills (guidance playbooks) for using "
-                      "this server well — read one with skill_read",
+          description="Fallback list of available skills (guidance playbooks) "
+                      "for clients without the native Skills-over-MCP "
+                      "extension (io.modelcontextprotocol/skills). If your "
+                      "client advertises that extension, use skills/list and "
+                      "read skill://<name>/SKILL.md instead.",
           annotations=ToolAnnotations(read_only_hint=True, idempotent_hint=True,
                                       open_world_hint=False))
 async def skills_list() -> dict:
     """List available skills: short guidance documents for a model using this
-    server (e.g. how to interpret error shapes and recover). Call this when a
-    search fails, returns empty hits, or skips sources, then fetch the full
-    skill with skill_read(name)."""
+    server (e.g. how to interpret error shapes and recover). This is the
+    fallback for clients that do not implement the native Skills extension;
+    extension-capable clients should call skills/list and read
+    skill://<name>/SKILL.md instead. Call this when a search fails, returns
+    empty hits, or skips sources, then fetch the full skill with
+    skill_read(name)."""
     return {"skills": [{"name": n, "description": d} for n, d in _skill_registry().items()]}
 
 
 @mcp.tool(title="Read a skill",
-          description="Fetch the full content of one skill by name (from "
-                      "skills_list) — guidance on error recovery and effective use",
+          description="Fallback reader for one skill by name — guidance on "
+                      "error recovery and effective use. Prefer the native "
+                      "Skills-over-MCP extension when the client advertises "
+                      "io.modelcontextprotocol/skills: skills/list, then read "
+                      "skill://<name>/SKILL.md.",
           annotations=ToolAnnotations(read_only_hint=True, idempotent_hint=True,
                                       open_world_hint=True))
 async def skill_read(name: str) -> dict:
     """Fetch the full markdown content of one skill by name.
 
+    Fallback for clients without the native Skills extension; extension
+    clients read skill://<name>/SKILL.md instead.
+
     Args:
-        name: skill name from skills_list (e.g. "interpreting-errors").
+        name: skill name from skills_list or skills/list (e.g. "interpreting-errors").
 
     Returns:
         name + content on success, or an error message with next steps.
@@ -939,7 +958,7 @@ def music_for_a_video(mood: str, duration: str = "") -> str:
         "5. CC BY / CC BY-SA make that credit mandatory; CC0 does not, but "
         "crediting is still good practice.\n"
         "6. If hits are empty or sources were skipped, read the "
-        "'interpreting-errors' skill (skills_list → skill_read) before retrying."
+        "'interpreting-errors' skill (native Skills extension: skills/list → skill://interpreting-errors/SKILL.md; otherwise skills_list → skill_read) before retrying."
     )
 
 
@@ -966,7 +985,7 @@ def sfx_for_a_game(sounds: str = "") -> str:
         "4. Give the user page_url + audio_url links plus license and "
         "attribution for every pick.\n"
         "5. Empty hits or skipped sources → read the 'interpreting-errors' "
-        "skill (skills_list → skill_read) before retrying."
+        "skill (native Skills extension: skills/list → skill://interpreting-errors/SKILL.md; otherwise skills_list → skill_read) before retrying."
     )
 
 
@@ -990,7 +1009,7 @@ def podcast_bed(tone: str = "") -> str:
         "4. For CC BY tracks the attribution line must go into the show notes "
         "VERBATIM — give it to the user exactly as returned.\n"
         "5. Empty hits or skipped sources → read the 'interpreting-errors' "
-        "skill (skills_list → skill_read) before retrying."
+        "skill (native Skills extension: skills/list → skill://interpreting-errors/SKILL.md; otherwise skills_list → skill_read) before retrying."
     )
 
 
