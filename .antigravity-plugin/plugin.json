@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "free-music-library",
   "displayName": "Free Music Library",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Search 100,000+ royalty-free and Creative Commons tracks by mood, genre or query, and get ready-to-paste attribution for every track.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
