@@ -35,7 +35,7 @@ try:
     except Exception:
         MCP_SERVER_VERSION = importlib.metadata.version("music-mcp")
 except Exception:
-    MCP_SERVER_VERSION = "0.5.0"
+    MCP_SERVER_VERSION = "0.5.1"
 
 
 # Any disable flag wins over MUSIC_MCP_TELEMETRY=true.
