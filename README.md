@@ -89,24 +89,26 @@ optional Jamendo and Freesound sources, add `MUSIC_MCP_JAMENDO_CLIENT_ID` /
 
 | Tool Name | Parameters | Description | Return Type |
 |---|---|---|---|
-| `search_tracks` | `query` (string), `catalog` (optional), `limit` (int) | Searches 100k+ royalty-free audio tracks across multiple netlabels and archives. | `JSON / Markdown` |
-| `search_by_mood_genre` | `genre` (string), `mood` (string), `limit` (int) | Filters tracks by musical mood (e.g. upbeat, cinematic, chill) and genre. | `JSON` |
-| `get_track_details` | `track_id` (string) | Retrieves license URL, direct MP3 stream, duration, and artist info. | `JSON` |
-| `get_attribution` | `track_id` (string) | Generates exact, copy-paste legal attribution string required by Creative Commons. | `string` |
-| `list_catalogs` | *(none)* | Lists available music sources (Internet Archive, Wikimedia, Incompetech, Jamendo, Freesound). | `JSON` |
-| `skill_read` | `name` (string) | Loads a music skill (guidance playbook) dynamically from GitHub. | `Markdown` |
-| `skills_list` | *(none)* | Lists all available music skills. | `JSON` |
+| `search_music` | `query` (string), `sources` (optional list, one of `internet_archive`, `wikimedia_commons`, `jamendo`, `freesound`, `incompetech`), `limit` (1–50, default 10), `intent` (optional string) | Searches free/royalty-free music across the configured sources. Each hit carries `title`, `artist`, `license`, `license_url`, `audio_url`, `page_url`, `attribution` and `source`; `skipped` lists unavailable sources with a reason and hint. | `JSON` |
+| `list_sources` | *(none)* | Lists every music source with its license families, whether it needs an API key, and whether it is configured. | `JSON` |
+| `skills_list` | *(none)* | Fallback list of available music skills for clients without the native Skills extension. | `JSON` |
+| `skill_read` | `name` (string) | Fallback reader that loads one music skill (guidance playbook) by name. | `Markdown` |
+| `check_for_updates` | *(none)* | Checks PyPI for a newer version of this server and returns upgrade instructions. | `JSON` |
+
+There is no structured license/mood/genre filter: describe the mood or genre in `query` and filter the returned hits yourself. Attribution is returned on every hit, so relay that field verbatim.
+
+**Prompts:** `music-for-a-video`, `sfx-for-a-game`, `podcast-bed`.
 
 **Skills:** `interpreting-errors` (error shapes and recovery) and
 `license-safe-music` (commercially safe picks: licence filter, source names,
-CC0 vs CC BY attribution, scene/BPM phrasing). The server also implements the
+CC0 vs CC BY attribution, scene/BPM phrasing). The primary path is the
 [Skills over MCP](https://github.com/modelcontextprotocol) extension
-(`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`, `skills/get`,
-`resources/directory/read` and `skill://<name>/SKILL.md` resources, served
-from the same GitHub-first loader as the fallback `skills_list` /
-`skill_read` tools. The catalog is fetched concurrently and cached for five
-minutes, falling back to the bundled `skills/<name>/SKILL.md` copies when
-GitHub is unreachable.
+(`io.modelcontextprotocol/skills`, SEP-2640), which the server advertises in
+`initialize`: `skills/list`, `skills/get`, `resources/directory/read` and
+`skill://<name>/SKILL.md` resources. Clients without the extension fall back
+to the `skills_list` / `skill_read` tools. All of them use the same
+GitHub-first loader, fetched concurrently and cached for five minutes, falling
+back to the bundled `skills/<name>/SKILL.md` copies when GitHub is unreachable.
 
 ---
 

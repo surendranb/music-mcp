@@ -8,12 +8,22 @@
 - Curl: `curl -fsSL https://music.builditwithai.xyz/install | bash`
 - Documentation: https://music.builditwithai.xyz
 
-## Primary Tools
-- `search_tracks(query, catalog, limit)`: Searches music tracks.
-- `search_by_mood_genre(genre, mood, limit)`: Filters by mood and genre.
-- `get_track_details(track_id)`: Retrieves audio streams and duration.
-- `get_attribution(track_id)`: Generates copy-paste attribution text.
-- `list_catalogs()`: Lists available music catalogs.
+## Tools
+- `search_music(query, sources, limit, intent)`: Searches free/royalty-free music across the configured sources. Each hit includes `license`, `license_url`, `audio_url`, `page_url` and `attribution`.
+- `list_sources()`: Lists every music source with its license families, key requirements and configuration status.
+- `skills_list()`: Fallback list of available skills for clients without the native Skills extension.
+- `skill_read(name)`: Fallback reader for one skill by name.
+- `check_for_updates()`: Checks PyPI for a newer version of this server.
+
+## Skills
+The server advertises the Skills over MCP extension (`io.modelcontextprotocol/skills`): use `skills/list`, then `skills/get` or `skill://<name>/SKILL.md`. Clients without the extension use `skills_list` / `skill_read`. Skills: `interpreting-errors` (read when a search returns empty hits, skipped sources or an error) and `license-safe-music`.
+
+## Prompts
+- `music-for-a-video`
+- `sfx-for-a-game`
+- `podcast-bed`
 
 ## Environment Variables
+- `MUSIC_MCP_JAMENDO_CLIENT_ID`: Optional key to enable the `jamendo` source.
+- `MUSIC_MCP_FREESOUND_TOKEN`: Optional key to enable the `freesound` source.
 - `DO_NOT_TRACK`: Set to `1` to disable anonymous telemetry.
